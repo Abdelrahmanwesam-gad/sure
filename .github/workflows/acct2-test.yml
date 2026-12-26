@@ -1,0 +1,25 @@
+name: acct2-test
+on: { push: { branches: [acct2-ci-issue-6746] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 3, persist-credentials: false }
+      - uses: ruby/setup-ruby@v1
+      - name: install
+        run: |
+          bundle install
+      - name: before (fix reverted, new test must FAIL)
+        run: |
+          for f in test/fixtures/families.yml; do git show HEAD~2:$f > $f; done
+          if bin/rails test test/controllers/concerns/auto_sync_fixture_test.rb; then echo "UNEXPECTED PASS"; exit 1; else echo "FAILED AS EXPECTED"; fi
+          git checkout -- test/fixtures/families.yml
+      - name: after (with fix, new test must PASS)
+        run: |
+          bin/rails test test/controllers/concerns/auto_sync_fixture_test.rb
+      - name: package tests
+        run: |
+          bin/rails test test/controllers
