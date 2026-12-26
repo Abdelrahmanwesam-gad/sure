@@ -3,6 +3,9 @@ empty:
 
 dylan_family:
   name: The Dylan Family
+  # Tests that cover auto-sync opt in; otherwise requests made after midnight
+  # start a family sync because the fixture sync is dated the previous day.
+  auto_sync_on_login: false
 
 inactive_trial:
   name: Inactive Trial Family
